@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order</title>
+     
+   
+
+    <style>
+        /* Your existing styles */
+        * {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: auto;
+        }
+        header {
+            display: flex;
+            flex-direction: row;
+            border-bottom: 2px solid rgb(156, 151, 151);
+        }
+        .title {
+            color: #ff6600;
+            width: 60%;
+        }
+        .title h1 {
+            padding: 2%;
+            padding-left: 8%;
+        }
+        nav {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-around;
+            width: 40%;
+        }
+        nav a {
+            text-decoration: none;
+        }
+        nav img {
+            width: 10%;
+            padding: 1%;
+        }
+        footer {
+            background-color: black;
+            width: 100%;
+            height: 40vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            align-items: center;
+            justify-content: space-evenly;
+        }
+        footer img {
+            width: 3%;
+            border-radius: 20px;
+        }
+        section {
+            width: 100%;
+            padding: 2%;
+            border-bottom: 2px solid rgb(156, 151, 151);
+        }
+        #email {
+            width: 43%;
+            height: 30px;
+            padding-left: 1%;
+        }
+        #mobileno {
+            width: 25%;
+            height: 30px;
+            padding-left: 1%;
+        }
+        #firstname {
+            width: 25%;
+            height: 30px;
+            padding-left: 1%;
+        }
+        #lastname {
+            width: 25%;
+            height: 30px;
+            padding-left: 1%;
+        }
+        aside {
+            width: 50%;
+            padding: 2%;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        .item-img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+        .price {
+            text-align: center;
+            font-size: 150%;
+            color: rgb(75, 224, 75);
+        }
+        button {
+            width: 100%;
+            font-size: 150%;
+            background-color: #e49057;
+            border-radius: 15px;
+        }
+        #loading-symbol {
+            display: none;
+            height: 250px;
+        }
+        .error {
+            color: red;
+            font-size: 1.2em;
+        }
+        
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title">
+            <h1>FoodTime</h1>
+        </div>
+        <nav>
+            <a href="index.html"><img class="iconimg" src="images/homeicon.png" alt="">Home</a>
+            <a href="menu.html"><img class="iconimg" src="images/menu-icon.png" alt="">Menu</a>
+            <a href="about.html"><img class="iconimg" src="images/about-icon.png" alt="">About</a>
+            <a href="cart.html"><img class="iconimg" src="images/cart-icon.png" alt="">Cart</a>
+        </nav>
+    </header>
+    <center>
+        <section>
+            <h2>Contact</h2>
+            <br><br>
+            <form id="order-form">
+                <label for="email">Email :</label>
+                <input type="email" placeholder="Email" id="email" required><br><br>
+                <label for="mobileno">Mobileno :</label>
+                <input type="number" placeholder="Mobile No" id="mobileno" required><br><br>
+                <label for="firstname">FirstName :</label>
+                <input type="text" placeholder="FirstName" id="firstname" required><br><br>
+                <label for="lastname">LastName :</label>
+                <input type="text" placeholder="LastName" id="lastname" required>
+            </form>
+            <p id="error-message" class="error"></p>
+        </section>
+    </center>
+    <center>
+        <aside>
+            <h2>Order Summary</h2><br><br>
+            <div id="order-summary">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Image</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="order-items-body"></tbody>
+                </table>
+            </div>
+            <br><br>
+            <p class="price">Total Price: <span id="total-price"></span></p><br>
+            <button id="confirm-button">Confirm Order</button>
+            <img id="loading-symbol" src="images/loading.gif" alt="Loading" width="50">
+            <br><br>
+            <p id="order-status"></p>
+        </aside>
+    </center>
+    <footer>
+        <h1>Contact us:</h1>
+        <ul>
+            <li>Phone No: 9182667251</li>
+            <li>Email: shashi@gmail.com</li>
+            <li>Address: Kompally, Hyderabad</li>
+        </ul>
+        <p>Follow us on:</p>
+        <div class="socialmedia">
+            <a href="https://www.instagram.com/kiran_madine_/"><img src="images/instaicon.jpeg" alt="instalogo"></a>
+            <a href="https://wa.me/+917569348057"><img src="images/whattsappicon.jpeg" alt="whattsappicon"></a>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const orderItemsBody = document.getElementById('order-items-body');
+            const totalPriceElement = document.getElementById('total-price');
+            const confirmButton = document.getElementById('confirm-button');
+            const loadingSymbol = document.getElementById('loading-symbol');
+            const orderStatus = document.getElementById('order-status');
+            const errorMessage = document.getElementById('error-message');
+
+            function getCartData() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const cartData = urlParams.get('cart');
+                return JSON.parse(cartData || '[]');
+            }
+
+            function displayOrderItems() {
+                const cart = getCartData();
+                orderItemsBody.innerHTML = '';
+                let totalPrice = 0;
+                cart.forEach((item, index) => {
+                    const itemTotalPrice = item.price * (item.quantity || 1);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.name}</td>
+                        <td><img src="${item.image}" class="item-img" alt="${item.name}"></td>
+                        <td>${item.price}</td>
+                        <td>${item.quantity || 1}</td>
+                        <td>${itemTotalPrice.toFixed(2)}</td>
+                    `;
+                    orderItemsBody.appendChild(row);
+                    totalPrice += itemTotalPrice;
+                });
+                totalPriceElement.textContent = totalPrice.toFixed(2);
+            }
+
+            confirmButton.addEventListener('click', function() {
+                const email = document.getElementById('email').value;
+                const mobileno = document.getElementById('mobileno').value;
+                const firstname = document.getElementById('firstname').value;
+                const lastname = document.getElementById('lastname').value;
+
+                if (email && mobileno && firstname && lastname) {
+                    errorMessage.textContent = '';
+                    const cart = getCartData();
+                    const totalPrice = totalPriceElement.textContent;
+
+                    const orderId = generateOrderId();
+
+                    const orderDetails = {
+                        email,
+                        mobileno,
+                        firstname,
+                        lastname,
+                        cart,
+                        totalPrice,
+                        orderId
+                    };
+
+                    loadingSymbol.style.display = 'block';
+                    sendOrderDetails(orderDetails);
+                } else {
+                    errorMessage.textContent = 'Please fill all the fields.';
+                }
+            });
+
+            function generateOrderId() {
+                return 'ORD-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            }
+
+            function sendOrderDetails(orderDetails) {
+                fetch('http://localhost:3000/send-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(orderDetails)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    loadingSymbol.style.display = 'none';
+                    confirmButton.style.display = 'none';
+                    orderStatus.textContent = `Order placed successfully! Your Order ID: ${orderDetails.orderId}`;
+                })
+                .catch(error => {
+                    loadingSymbol.style.display = 'none';
+                    orderStatus.textContent = 'Failed to send order: ' + error.toString();
+                });
+            }
+
+            displayOrderItems();
+        });
+    </script>
+   
+</body>
+</html>
